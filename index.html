@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6a4fb3">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Little Steps">
+<meta name="description" content="Little Steps: a visual routine app for kids with ADHD. Picture steps, a timer bar for each step, stars and rewards.">
+<title>Little Steps · Kids Visual Routine</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%236a4fb3'/%3E%3Ctext x='256' y='330' font-size='260' text-anchor='middle' font-family='Arial' font-weight='700' fill='%23ffffff'%3EL%3C/text%3E%3C/svg%3E">
+<style>/* Shared calm, low-stimulation base. Brand tokens are injected per product after this file. */
+:root {
+  --bg: #f6f7f4; --card: #ffffff; --ink: #1f2a26; --muted: #5d6b65; --line: #e3e7e2;
+  --brand: #2f6f5e; --brand-ink: #ffffff; --brand-soft: #e3efe9;
+  --amber: #a86a12; --amber-soft: #fbf0dc; --sky: #2d5f8a; --sky-soft: #e4eef7;
+  --shadow: 0 1px 2px rgba(31,42,38,.06), 0 4px 14px rgba(31,42,38,.06);
+  --r: 16px; --r-sm: 10px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121715; --card: #1b2220; --ink: #e8eeeb; --muted: #9aa8a2; --line: #2a3330;
+  --brand: #6cc0a5; --brand-ink: #0f1a16; --brand-soft: #1f3a31;
+  --amber: #e6b25c; --amber-soft: #3a2e1a; --sky: #8bb9e3; --sky-soft: #1c2c3b;
+  --shadow: none; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #121715; --card: #1b2220; --ink: #e8eeeb; --muted: #9aa8a2; --line: #2a3330;
+  --brand: #6cc0a5; --brand-ink: #0f1a16; --brand-soft: #1f3a31;
+  --amber: #e6b25c; --amber-soft: #3a2e1a; --sky: #8bb9e3; --sky-soft: #1c2c3b;
+  --shadow: none; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--font); -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+#app { overflow-wrap: break-word; }
+#app h1, #app h2, #app h3, #app .name, #app b { overflow-wrap: anywhere; }
+.row > * { min-width: 0; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: 12px max(16px, env(safe-area-inset-left, 0px)) 24px max(16px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; align-items: center; justify-content: space-between; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
+.brandname { font-weight: 700; letter-spacing: .2px; display: flex; gap: 8px; align-items: center; }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--brand); }
+.iconbtn { background: none; border: 0; padding: 8px; border-radius: 10px; color: var(--muted); }
+.card { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; border: 1px solid var(--line); }
+.stack { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.stack > * { min-width: 0; }
+.row { display: flex; gap: 10px; align-items: center; }
+.between { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.tiny { font-size: 12.5px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h2 { font-size: 19px; }
+h3 { font-size: 16px; }
+
+/* hero number */
+.hero { text-align: center; padding: 26px 18px 20px; }
+.hero .label { font-size: 15px; color: var(--muted); }
+.hero .big { font-size: clamp(44px, 14vw, 64px); font-weight: 750; letter-spacing: -1px; line-height: 1.05; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.hero .sub { font-size: 15px; color: var(--muted); }
+.hero.over .big { color: var(--amber); }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 13px; background: var(--brand-soft); color: var(--brand); font-weight: 600; }
+.pill.amber { background: var(--amber-soft); color: var(--amber); }
+.pill.sky { background: var(--sky-soft); color: var(--sky); }
+
+.btn { border: 0; border-radius: 14px; padding: 14px 18px; font-weight: 650; background: var(--brand); color: var(--brand-ink); width: 100%; font-size: 17px; }
+.btn.secondary { background: var(--brand-soft); color: var(--brand); }
+.btn.ghost { background: transparent; color: var(--brand); border: 1.5px solid var(--line); }
+.btn.small { padding: 9px 12px; font-size: 15px; width: auto; border-radius: 11px; }
+.btn.danger { background: var(--amber-soft); color: var(--amber); }
+.btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.list { display: grid; gap: 0; grid-template-columns: minmax(0, 1fr); }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.grow { flex: 1; min-width: 0; }
+.item .grow { flex: 1; min-width: 0; }
+.item .name { font-weight: 600; overflow-wrap: anywhere; }
+.amt { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.check { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); background: var(--card); flex: none; display: grid; place-items: center; color: var(--brand-ink); }
+.check.on { background: var(--brand); border-color: var(--brand); }
+.empty { text-align: center; padding: 18px 8px; color: var(--muted); }
+
+/* bottom nav */
+.nav { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom, 0px); z-index: 5; }
+.nav .in { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 560px; width: 100%; }
+.nav button { background: none; border: 0; padding: 10px 4px 12px; display: grid; justify-items: center; gap: 2px; font-size: 12.5px; color: var(--muted); }
+.nav button[aria-current="page"] { color: var(--brand); font-weight: 700; }
+.nav svg { width: 24px; height: 24px; }
+
+/* sheet (modal) */
+.scrim { position: fixed; inset: 0; background: rgba(10,16,14,.45); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--card); width: 100%; max-width: 560px; border-radius: 22px 22px 0 0; padding: 18px max(16px, env(safe-area-inset-left, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)); max-height: 92vh; overflow: auto; animation: up .18s ease-out; }
+@media (min-width: 700px) { .scrim { align-items: center; } .sheet { border-radius: 22px; } }
+@keyframes up { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet { animation: none; } }
+.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: -6px auto 12px; }
+
+/* keypad */
+.display { font-size: 44px; font-weight: 750; text-align: center; font-variant-numeric: tabular-nums; padding: 6px 0 2px; min-height: 60px; }
+.quick { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 6px 0 10px; }
+.quick button { border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 14px; font-weight: 600; }
+.keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.keys button { border: 0; background: var(--bg); border-radius: 14px; padding: 14px 0; font-size: 22px; font-weight: 600; }
+
+/* forms */
+label.field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+label.field .hint { font-weight: 400; color: var(--muted); font-size: 13.5px; }
+input[type=text], input[type=number], input[type=date], select {
+  width: 100%; padding: 12px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-size: 17px; }
+input:focus, select:focus { border-color: var(--brand); outline: none; }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--bg); border-radius: 12px; padding: 4px; gap: 4px; }
+.seg button { border: 0; background: none; padding: 9px 6px; border-radius: 9px; font-weight: 600; font-size: 14.5px; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 7px 12px; font-size: 14.5px; }
+.chips button.on { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 650; }
+
+/* goals */
+.bar { height: 10px; background: var(--bg); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.bar > i { display: block; height: 100%; background: var(--brand); border-radius: 99px; }
+
+.banner { border-radius: var(--r-sm); padding: 12px 14px; background: var(--sky-soft); color: var(--sky); font-size: 14.5px; }
+.banner.amber { background: var(--amber-soft); color: var(--amber); }
+.banner b { color: inherit; }
+.toast { position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: 15px; z-index: 30; max-width: 90vw; }
+.steps { display: flex; gap: 6px; justify-content: center; margin-bottom: 6px; }
+.steps i { width: 26px; height: 5px; border-radius: 3px; background: var(--line); }
+.steps i.on { background: var(--brand); }
+.howto p { margin: 0 0 10px; }
+.mathline { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px dashed var(--line); font-variant-numeric: tabular-nums; }
+.mathline:first-child { border-top: 0; }
+.mathline.total { font-weight: 750; border-top: 1.5px solid var(--line); }
+.demo-flag { text-align: center; font-size: 13px; padding: 6px; background: var(--sky-soft); color: var(--sky); }
+.hide { display: none !important; }
+
+/* ---------- kit additions ---------- */
+.wrap.stack { padding-top: 4px; }
+.focus { text-align: center; padding: 28px 20px 22px; }
+.focus .kicker { font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+.focus .title { font-size: clamp(26px, 7vw, 34px); font-weight: 750; line-height: 1.15; margin: 10px 0 8px; overflow-wrap: anywhere; }
+.focus .emoji { font-size: 64px; line-height: 1; margin: 6px 0; }
+.ring { display: block; margin: 8px auto; }
+.ring circle { fill: none; stroke-width: 10; }
+.ring .bg { stroke: var(--line); }
+.ring .fg { stroke: var(--brand); stroke-linecap: round; transition: stroke-dashoffset .4s linear; }
+.ring text { fill: var(--ink); font: 700 26px var(--font); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .ring .fg { transition: none; } }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: none; border: 1.5px solid var(--line); background: var(--card); border-radius: 99px; padding: 7px 14px; font-weight: 600; font-size: 14.5px; color: var(--muted); max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.tabs button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.addrow { display: flex; gap: 8px; }
+.addrow input { flex: 1; min-width: 0; }
+.addrow .btn { width: auto; flex: none; padding: 12px 16px; }
+.swatch { width: 14px; height: 14px; border-radius: 4px; flex: none; display: inline-block; }
+.kebab { background: none; border: 0; color: var(--muted); padding: 8px; border-radius: 10px; min-width: 40px; min-height: 40px; }
+.pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.pick button { text-align: left; border: 1.5px solid var(--line); background: var(--card); border-radius: 12px; padding: 10px 12px; font-size: 14.5px; min-height: 44px; }
+.pick button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 650; }
+.celebrate { text-align: center; padding: 30px 18px; }
+.celebrate .big { font-size: 56px; }
+.stat { text-align: center; }
+.stat b { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font: inherit; font-size: 17px; color: inherit; resize: vertical; min-height: 90px; }
+textarea:focus { border-color: var(--brand); outline: none; }
+input[type=time], input[type=search] { width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); font-size: 17px; }
+.checkrow { display: flex; gap: 10px; align-items: center; font-weight: 500; }
+.checkrow input { width: 22px; height: 22px; accent-color: var(--brand); }
+.item button.check { min-width: 30px; }
+.nav .in.n3 { grid-template-columns: repeat(3, 1fr); }
+.nav .in.n5 { grid-template-columns: repeat(5, 1fr); }
+.done-name { text-decoration: line-through; color: var(--muted); }
+.badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.badge.brand { background: var(--brand-soft); color: var(--brand); border-color: transparent; }
+.badge.amber { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.badge.sky { background: var(--sky-soft); color: var(--sky); border-color: transparent; }
+@media print { .nav, .top, .demo-flag, .noprint { display: none !important; } body { padding: 0; background: #fff; } .card { box-shadow: none; } }
+
+:root { --brand: #6a4fb3; --brand-soft: #ece6fa; --brand-ink: #ffffff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brand: #b9a5f0; --brand-soft: #2b2342; --brand-ink: #150f24; } }
+:root[data-theme="dark"] { --brand: #b9a5f0; --brand-soft: #2b2342; --brand-ink: #150f24; }
+/* Kid mode: full screen, big pictures, one step */
+body.kidopen { overflow: hidden; }
+.kidmode { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow: auto; }
+.kwrap { min-height: 100%; max-width: 620px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+.ktop { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.kname { font-weight: 700; color: var(--muted); font-size: 15px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kexit { position: relative; overflow: hidden; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--card); color: var(--muted); font-size: 20px; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; }
+.kexit .kfill { position: absolute; left: 0; bottom: 0; width: 100%; height: 0; background: var(--brand-soft); z-index: -1; }
+.kexit.holding .kfill { height: 100%; transition: height 2s linear; }
+.kdots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.kdot { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; background: var(--card); border: 2px solid var(--line); }
+.kdot.past { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-size: 18px; font-weight: 800; }
+.kdot.now { border-color: var(--brand); transform: scale(1.18); box-shadow: 0 0 0 4px var(--brand-soft); }
+.kstep { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; min-height: 260px; }
+.kbig { font-size: clamp(110px, 34vw, 170px); line-height: 1.05; }
+.pop { animation: kpop .45s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes kpop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pop { animation: none; } .kexit.holding .kfill { transition: none; } }
+.ktitle { font-size: clamp(30px, 8.5vw, 44px); font-weight: 800; line-height: 1.12; margin: 6px 0 0; overflow-wrap: anywhere; }
+.ksay { border: 0; background: var(--brand-soft); color: var(--brand); border-radius: 99px; padding: 10px 18px; font-weight: 700; font-size: 16px; margin-top: 8px; min-height: 44px; }
+.ktimer { display: grid; gap: 6px; }
+.ktrack { height: 22px; border-radius: 99px; background: var(--card); border: 1.5px solid var(--line); overflow: hidden; }
+.ktrack i { display: block; height: 100%; background: var(--brand); border-radius: 99px; transition: width .3s linear; }
+.ktime { text-align: center; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.kdone { border: 0; border-radius: 22px; background: var(--brand); color: var(--brand-ink); font-size: 30px; font-weight: 800; padding: 22px; width: 100%; box-shadow: 0 6px 0 rgba(0,0,0,.12); }
+.kdone:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(0,0,0,.12); }
+.kskip { border: 0; background: none; color: var(--muted); font-size: 14px; padding: 10px; min-height: 40px; }
+.kcele { flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; gap: 8px; }
+.kstars { font-size: 34px; letter-spacing: 2px; line-height: 1.3; }
+.ksub { color: var(--muted); font-size: 18px; margin: 0; }
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px;font-family:sans-serif">Loading Little Steps… If this stays, please turn on JavaScript.</p></div>
+<script>window.KIT_DEMO=true;</script>
+<script>/* Kit: shared app shell for the ADHD app range. Plain JS, no libraries, no network.
+   Data lives in this browser (localStorage). Each product calls Kit.start({...}). */
+(function () {
+  'use strict';
+  const K = {};
+  const DEMO = !!window.KIT_DEMO;
+  K.DEMO = DEMO;
+  const $ = (sel, el) => (el || document).querySelector(sel);
+  const $$ = (sel, el) => Array.from((el || document).querySelectorAll(sel));
+  K.$ = $; K.$$ = $$;
+
+  // ---------- dates (local, ISO yyyy-mm-dd) ----------
+  const pad = n => String(n).padStart(2, '0');
+  K.toISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  K.parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  K.now = () => (window.__kitNow ? window.__kitNow() : Date.now());
+  K.today = () => K.toISO(new Date(K.now()));
+  K.addDays = (iso, n) => { const d = K.parseISO(iso); d.setDate(d.getDate() + n); return K.toISO(d); };
+  K.daysBetween = (a, b) => Math.round((K.parseISO(b) - K.parseISO(a)) / 864e5);
+  K.addMonths = (iso, n, wantDay) => {
+    const d = K.parseISO(iso); const day = wantDay || d.getDate();
+    const t = new Date(d.getFullYear(), d.getMonth() + n, 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate();
+    t.setDate(Math.min(day, last)); return K.toISO(t);
+  };
+  K.weekday = iso => K.parseISO(iso).toLocaleDateString(undefined, { weekday: 'short' });
+  K.niceDate = iso => {
+    if (!iso) return '';
+    const diff = K.daysBetween(K.today(), iso);
+    if (diff === 0) return 'Today';
+    if (diff === 1) return 'Tomorrow';
+    if (diff === -1) return 'Yesterday';
+    return K.parseISO(iso).toLocaleDateString(undefined, { weekday: diff > 0 && diff < 7 ? 'short' : undefined, month: 'short', day: 'numeric' });
+  };
+  K.startOfWeek = (iso, monday) => { const d = K.parseISO(iso); const wd = d.getDay(); const back = monday === false ? wd : (wd + 6) % 7; return K.addDays(iso, -back); };
+  K.hour = () => new Date(K.now()).getHours();
+
+  // ---------- small helpers ----------
+  K.esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  K.uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+  K.plural = (n, w, many) => n + ' ' + (n === 1 ? w : (many || w + 's'));
+  K.clone = o => JSON.parse(JSON.stringify(o));
+  K.round2 = x => Math.round((Number(x) + Number.EPSILON) * 100) / 100;
+  K.fmtMin = m => { m = Math.round(m); if (m < 60) return m + ' min'; const h = Math.floor(m / 60), r = m % 60; return h + ' h' + (r ? ' ' + r + ' min' : ''); };
+  K.fmtClock = sec => { sec = Math.max(0, Math.ceil(sec)); const m = Math.floor(sec / 60), s = sec % 60; return m + ':' + pad(s); };
+  let toastTimer;
+  K.toast = msg => {
+    let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => t.remove(), 2600);
+  };
+  K.download = (name, text, type) => {
+    const blob = new Blob([text], { type: type || 'text/plain' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  K.csv = rows => rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(',')).join('\n');
+  K.chime = () => {
+    try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = new C(); const o = c.createOscillator(); const g = c.createGain();
+      o.type = 'sine'; o.frequency.value = 660; g.gain.setValueAtTime(0.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(0.18, c.currentTime + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.9);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 1); } catch (e) {}
+    try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+  };
+  K.ring = (frac, label, size) => {
+    size = size || 180; const r = size / 2 - 12; const c = 2 * Math.PI * r; frac = Math.max(0, Math.min(1, frac));
+    return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${K.esc(label)}"><circle class="bg" cx="${size / 2}" cy="${size / 2}" r="${r}"/><circle class="fg" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - frac)}" transform="rotate(-90 ${size / 2} ${size / 2})"/><text x="50%" y="50%" text-anchor="middle" dominant-baseline="central">${K.esc(label)}</text></svg>`;
+  };
+  K.bar = frac => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(Math.max(0, Math.min(1, frac)) * 100)}"><i style="width:${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%"></i></div>`;
+  // Calendar file (.ics) so reminders reach the phone's own calendar app.
+  K.ics = (events, calName) => {
+    const d = iso => iso.replace(/-/g, '');
+    const fold = s => String(s).replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ADHD Kit//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + fold(calName || 'Reminders')];
+    const stamp = new Date(K.now()).toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
+    events.forEach(e => {
+      lines.push('BEGIN:VEVENT', 'UID:' + e.uid + '@adhdkit', 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d(e.date), 'DTEND;VALUE=DATE:' + d(K.addDays(e.date, 1)), 'SUMMARY:' + fold(e.title));
+      if (e.rrule) lines.push('RRULE:' + e.rrule);
+      if (e.note) lines.push('DESCRIPTION:' + fold(e.note));
+      const al = e.alarmDays == null ? 0 : e.alarmDays;
+      // All-day events start at midnight: PT9H = 9 AM that day; -PT{24n-9}H = 9 AM n days before.
+      const trig = al > 0 ? '-PT' + (al * 24 - 9) + 'H' : 'PT9H';
+      // alarmMins: alarms at clock times (minutes after midnight) on the day, e.g. daily dose times.
+      (e.alarmMins && e.alarmMins.length ? e.alarmMins.map(m => 'PT' + Math.floor(m / 60) + 'H' + (m % 60) + 'M') : [trig]).forEach(tr => lines.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + fold(e.title), 'TRIGGER:' + tr, 'END:VALARM'));
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+  };
+
+  // ---------- sheets (modals) ----------
+  let sheetEl = null, lastFocus = null;
+  K.sheet = (html, onMount) => {
+    K.closeSheet(true);
+    lastFocus = document.activeElement;
+    const scrim = document.createElement('div'); scrim.className = 'scrim';
+    scrim.innerHTML = '<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>' + html + '</div>';
+    scrim.addEventListener('click', e => { if (e.target === scrim) K.closeSheet(); else if (e.target.closest('[data-x]')) K.closeSheet(); });
+    document.body.appendChild(scrim); sheetEl = scrim;
+    const sh = scrim.querySelector('.sheet');
+    if (onMount) onMount(sh);
+    const first = sh.querySelector('[autofocus], input:not([type=file]):not([type=checkbox]), select, textarea');
+    if (first) setTimeout(() => { try { if (!sh.contains(document.activeElement)) first.focus(); } catch (e) {} }, 30);
+    return sh;
+  };
+  K.closeSheet = silent => {
+    if (sheetEl) { const s = sheetEl; sheetEl = null; if (s._onClose) try { s._onClose(); } catch (e) {} s.remove(); if (!silent && lastFocus) try { lastFocus.focus(); } catch (e) {} }
+  };
+  K.sheetOpen = () => !!sheetEl;
+  K.onSheetClose = fn => { if (sheetEl) sheetEl._onClose = fn; };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheetEl) K.closeSheet(); });
+
+  K.confirm = (title, text, ok, danger) => new Promise(res => {
+    let done = false;
+    K.sheet(`<h2>${K.esc(title)}</h2>${text ? `<p class="muted">${text}</p>` : ''}<div class="btns" style="margin-top:14px"><button class="btn ghost" type="button" data-no>Cancel</button><button class="btn ${danger ? 'danger' : ''}" type="button" data-yes>${K.esc(ok || 'OK')}</button></div>`, sh => {
+      K.onSheetClose(() => { if (!done) { done = true; res(false); } });
+      sh.addEventListener('click', e => {
+        if (e.target.closest('[data-yes]')) { done = true; K.closeSheet(); res(true); }
+        if (e.target.closest('[data-no]')) { done = true; K.closeSheet(); res(false); }
+      });
+    });
+  });
+
+  // Generic form sheet. fields: [{id,label,type:text|number|date|time|select|textarea|seg|chips|check|emoji,value,options:[[v,label]],hint,required,min,max,step,placeholder}]
+  K.form = (opts) => new Promise(res => {
+    const f = opts.fields.filter(Boolean);
+    const val = {}; f.forEach(x => { val[x.id] = x.value == null ? (x.type === 'chips' ? [] : x.type === 'check' ? false : '') : x.value; });
+    const fieldHtml = x => {
+      const lab = `${K.esc(x.label)}${x.hint ? ` <span class="hint">${K.esc(x.hint)}</span>` : ''}`;
+      const id = 'f_' + x.id;
+      if (x.type === 'seg') return `<div class="field-wrap"><div class="small" style="font-weight:600;margin-bottom:6px">${lab}</div><div class="seg" role="group" data-seg="${x.id}">${x.options.map(([v, l]) => `<button type="button" data-v="${K.esc(v)}" aria-pressed="${String(val[x.id]) === String(v)}">${K.esc(l)}</button>`).join('')}</div></div>`;
+      if (x.type === 'chips') return `<div class="field-wrap"><div class="small" style="font-weight:600;margin-bottom:6px">${lab}</div><div class="chips" data-chips="${x.id}">${x.options.map(([v, l]) => `<button type="button" data-v="${K.esc(v)}" class="${val[x.id].includes(v) ? 'on' : ''}" aria-pressed="${val[x.id].includes(v)}">${K.esc(l)}</button>`).join('')}</div></div>`;
+      if (x.type === 'emoji') return `<div class="field-wrap"><div class="small" style="font-weight:600;margin-bottom:6px">${lab}</div><div class="chips" data-emoji="${x.id}">${x.options.map(e => `<button type="button" data-v="${K.esc(e)}" class="${val[x.id] === e ? 'on' : ''}" aria-pressed="${val[x.id] === e}" style="font-size:22px;padding:4px 10px">${e}</button>`).join('')}</div></div>`;
+      if (x.type === 'check') return `<label class="checkrow"><input type="checkbox" id="${id}" ${val[x.id] ? 'checked' : ''}> ${lab}</label>`;
+      if (x.type === 'select') return `<label class="field">${lab}<select id="${id}">${x.options.map(([v, l]) => `<option value="${K.esc(v)}" ${String(val[x.id]) === String(v) ? 'selected' : ''}>${K.esc(l)}</option>`).join('')}</select></label>`;
+      if (x.type === 'textarea') return `<label class="field">${lab}<textarea id="${id}" maxlength="${x.max || 2000}" placeholder="${K.esc(x.placeholder || '')}">${K.esc(val[x.id])}</textarea></label>`;
+      const t = x.type || 'text';
+      const extra = t === 'number' ? ` inputmode="decimal" step="${x.step || 'any'}" ${x.min != null ? `min="${x.min}"` : ''} ${x.max != null ? `max="${x.max}"` : ''}` : (t === 'text' ? ` maxlength="${x.max || 80}"` : '');
+      return `<label class="field">${lab}<input type="${t}" id="${id}" value="${K.esc(val[x.id])}" placeholder="${K.esc(x.placeholder || '')}"${extra}></label>`;
+    };
+    let done = false;
+    const html = `<h2>${K.esc(opts.title)}</h2>${opts.sub ? `<p class="muted small" style="margin:6px 0 0">${opts.sub}</p>` : ''}
+      <form class="stack" style="margin-top:14px" novalidate>${f.map(fieldHtml).join('')}
+      <p class="small" data-err style="color:var(--amber);margin:0;min-height:0"></p>
+      ${opts.extraHtml || ''}
+      <div class="btns">${opts.del ? `<button class="btn danger" type="button" data-del>${K.esc(opts.delLabel || 'Delete')}</button>` : `<button class="btn ghost" type="button" data-cancel>Cancel</button>`}<button class="btn" type="submit" data-ok>${K.esc(opts.ok || 'Save')}</button></div>
+      ${opts.del ? `<button class="btn ghost" type="button" data-cancel style="margin-top:2px">Cancel</button>` : ''}</form>`;
+    K.sheet(html, sh => {
+      K.onSheetClose(() => { if (!done) { done = true; res(null); } });
+      sh.addEventListener('click', e => {
+        const s = e.target.closest('[data-seg] button'); if (s) { const id = s.parentNode.dataset.seg; val[id] = s.dataset.v; $$('button', s.parentNode).forEach(b => b.setAttribute('aria-pressed', String(b === s))); if (opts.onChange) opts.onChange(id, val[id], sh); }
+        const c = e.target.closest('[data-chips] button'); if (c) { const id = c.parentNode.dataset.chips; const v = c.dataset.v; const arr = val[id]; const i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); c.classList.toggle('on', i < 0); c.setAttribute('aria-pressed', String(i < 0)); }
+        const em = e.target.closest('[data-emoji] button'); if (em) { const id = em.parentNode.dataset.emoji; val[id] = em.dataset.v; $$('button', em.parentNode).forEach(b => { b.classList.toggle('on', b === em); b.setAttribute('aria-pressed', String(b === em)); }); }
+        if (e.target.closest('[data-cancel]')) { K.closeSheet(); }
+        if (e.target.closest('[data-del]')) { done = true; K.closeSheet(); res({ __delete: true }); }
+      });
+      if (opts.onMount) opts.onMount(sh, val);
+      $('form', sh).addEventListener('submit', e => {
+        e.preventDefault();
+        const out = {};
+        for (const x of f) {
+          const el = $('#f_' + x.id, sh);
+          let v = val[x.id];
+          if (el) v = x.type === 'check' ? el.checked : el.value;
+          if (x.type === 'number') v = v === '' ? '' : Number(v);
+          if (typeof v === 'string') v = v.trim();
+          if (x.required && (v === '' || v == null || (Array.isArray(v) && !v.length) || (x.type === 'number' && !(v > 0) && !x.allowZero))) {
+            $('[data-err]', sh).textContent = (x.reqMsg || ('Please fill in: ' + x.label)); if (el) el.focus(); return;
+          }
+          if (x.type === 'number' && v !== '') {
+            const bad = !isFinite(v) ? 'Please type a number for: ' + x.label
+              : (x.max != null && v > x.max) ? x.label + ': please use a number up to ' + x.max + '.'
+              : (x.min != null && v < x.min && !(x.allowZero && v === 0)) ? x.label + ': please use a number of at least ' + x.min + '.' : '';
+            if (bad) { $('[data-err]', sh).textContent = bad; if (el) el.focus(); return; }
+          }
+          out[x.id] = v;
+        }
+        if (opts.validate) { const msg = opts.validate(out); if (msg) { $('[data-err]', sh).textContent = msg; return; } }
+        done = true; K.closeSheet(); res(out);
+      });
+    });
+  });
+
+  // Real-time countdown that survives the phone sleeping (based on clock, not ticks).
+  K.countdown = (seconds, onTick, onDone) => {
+    const end = Date.now() + seconds * 1000; let id = null, stopped = false;
+    const tick = () => { if (stopped) return; const left = (end - Date.now()) / 1000; if (left <= 0) { clearInterval(id); stopped = true; onTick(0); if (onDone) onDone(); } else onTick(left); };
+    id = setInterval(tick, 250); tick();
+    return { stop() { stopped = true; clearInterval(id); }, end };
+  };
+
+  // ---------- app shell ----------
+  let cfg = null, root = null;
+  K.state = null;
+  K.storageKey = '';
+  function load() { try { const raw = localStorage.getItem(K.storageKey); if (raw) return JSON.parse(raw); } catch (e) {} return null; }
+  K.save = () => {
+    try { localStorage.setItem(K.storageKey, JSON.stringify(K.state)); }
+    catch (e) { K.toast('Could not save on this device. Download a backup in Settings.'); }
+  };
+  K.set = next => { K.state = next; K.save(); K.render(); };
+  K.update = fn => { const s = K.clone(K.state); const r = fn(s); K.set(r && typeof r === 'object' && !Array.isArray(r) ? r : s); };
+  K.go = view => { K.update(s => { s.view = view; }); window.scrollTo(0, 0); };
+  K.demoGate = (count, max, what) => {
+    if (!DEMO || count < max) return false;
+    K.sheet(`<h2>That's the demo limit</h2><p class="muted">The free demo lets you add up to ${max} ${K.esc(what)}, enough to see how it feels day to day. The full app has no limits.</p><button class="btn" data-x>OK</button>`);
+    return true;
+  };
+
+  function applyTheme() { const t = K.state && K.state.theme; if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme'); }
+
+  K.settingsCard = (extra) => `
+    <div class="card stack">
+      <h3>Settings</h3>
+      ${extra || ''}
+      <label class="field">Look<select data-change="kit-theme"><option value="">Match my device</option><option value="light" ${K.state.theme === 'light' ? 'selected' : ''}>Light</option><option value="dark" ${K.state.theme === 'dark' ? 'selected' : ''}>Dark</option></select></label>
+    </div>
+    <div class="card stack">
+      <h3>Your data</h3>
+      <p class="small muted" style="margin:0">Everything lives only on this device, in this browser. Nothing is sent anywhere. Download a backup now and then, and use it to move to a new phone or computer.</p>
+      <div class="btns"><button class="btn secondary" type="button" data-act="kit-backup">Download backup</button><label class="btn secondary" style="text-align:center">Restore backup<input type="file" id="kit-restore" accept=".json,application/json" class="hide"></label></div>
+      ${K.state.lastBackup ? `<p class="tiny muted" style="margin:0">Last backup: ${K.esc(K.niceDate(K.state.lastBackup))}</p>` : ''}
+      ${cfg.csv ? `<button class="btn ghost" type="button" data-act="kit-csv">Export to spreadsheet (CSV)</button>` : ''}
+      <button class="btn ghost" type="button" data-act="kit-reset" data-qa-skip>Start over (erase everything)</button>
+    </div>
+    <p class="tiny muted" style="text-align:center">${K.esc(cfg.name)}${DEMO ? ' demo' : ''} · works offline · no account · no tracking</p>`;
+
+  K.exampleBanner = () => K.state.example ? `<div class="banner">You're looking at example data. <button class="btn small secondary" type="button" data-act="kit-clear-example" style="margin-top:8px">Clear examples and start my own</button></div>` : '';
+
+  function welcome() {
+    const w = cfg.welcome;
+    return `<div class="card stack" style="margin-top:10px;text-align:center;padding:28px 20px">
+      <div style="font-size:52px;line-height:1">${w.emoji || ''}</div>
+      <h1 style="font-size:28px">${K.esc(w.title)}</h1>
+      <p class="muted" style="margin:0">${w.text}</p>
+      ${(w.points || []).length ? `<div style="text-align:left;display:grid;gap:8px;margin:6px 0">${w.points.map(p => `<div class="row" style="align-items:flex-start"><span class="pill" style="flex:none">✓</span><span>${p}</span></div>`).join('')}</div>` : ''}
+      <button class="btn" type="button" data-act="kit-start">${K.esc(w.start || 'Start')}</button>
+      <button class="btn ghost" type="button" data-act="kit-example">Try it with example data first</button>
+      <p class="tiny muted" style="margin:0">No account. Works offline. Your data stays on this device.</p>
+      <label class="small" style="color:var(--brand);font-weight:600;cursor:pointer;padding:10px;min-height:40px">Moving from another device? Restore a backup<input type="file" id="kit-restore" accept=".json,application/json" class="hide"></label>
+    </div>`;
+  }
+
+  K.render = () => {
+    applyTheme();
+    const s = K.state;
+    const flag = DEMO ? `<div class="demo-flag">Free demo · ${K.esc(cfg.demoNote || 'the full app has no limits')}</div>` : '';
+    if (!s || !s.started) { root.innerHTML = flag + `<div class="wrap stack">${welcome()}</div>`; return; }
+    const views = cfg.views; const vk = views[s.view] ? s.view : Object.keys(views)[0];
+    const v = views[vk];
+    const navKeys = Object.keys(views).filter(k => !views[k].hidden);
+    root.innerHTML = flag + `
+      <div class="wrap stack">
+        <div class="top"><div class="brandname"><span class="dot"></span>${K.esc(cfg.name)}</div>${cfg.topRight ? cfg.topRight() : ''}</div>
+        ${K.exampleBanner()}${backupNudge(s)}
+        ${v.render()}
+      </div>
+      <nav class="nav" aria-label="Main"><div class="in n${navKeys.length}">${navKeys.map(k => `<button type="button" data-nav="${k}" ${k === vk ? 'aria-current="page"' : ''}>${views[k].icon || ''}<span>${K.esc(views[k].label)}</span></button>`).join('')}</div></nav>`;
+    if (v.after) v.after(root);
+    if (cfg.afterRender) cfg.afterRender(root);
+  };
+
+  // Gentle reminder to download a backup every two weeks, so a cleared browser never loses someone's data.
+  function backupNudge(s) {
+    if (DEMO || s.example || !s.firstUse) return '';
+    const from = s.lastBackup || s.firstUse, snooze = s.backupSnooze || '';
+    if (K.addDays(from, 14) > K.today() || snooze > K.today()) return '';
+    return `<div class="card stack kit-nudge" style="background:var(--brand-soft);border:0"><div class="small"><b>💾 Keep your data safe.</b> Your data lives only in this browser. Download a backup now and then, so you never lose it.</div><div class="btns"><button class="btn small" type="button" data-act="kit-backup">Download backup</button><button class="btn small ghost" type="button" data-act="kit-nudge-later">Remind me later</button></div></div>`;
+  }
+  function backupData() { const s = K.clone(K.state); delete s.lastBackup; return s; }
+
+  document.addEventListener('click', async e => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav && root.contains(nav)) { K.go(nav.dataset.nav); return; }
+    const el = e.target.closest('[data-act]'); if (!el) return;
+    const act = el.dataset.act;
+    if (act === 'kit-start') {
+      const s = cfg.blank(); s.started = true; s.v = cfg.version || 1; s.firstUse = K.today(); K.set(s);
+      if (cfg.onStart) cfg.onStart(); return;
+    }
+    if (act === 'kit-example') { const s = cfg.example(); s.started = true; s.example = true; s.v = cfg.version || 1; K.set(s); return; }
+    if (act === 'kit-clear-example') {
+      if (await K.confirm('Clear the examples?', 'This removes the example data so you can add your own.', 'Clear examples')) {
+        const s = cfg.blank(); s.started = true; s.v = cfg.version || 1; s.firstUse = K.today(); s.theme = K.state.theme; K.set(s); if (cfg.onStart) cfg.onStart();
+      }
+      return;
+    }
+    if (act === 'kit-nudge-later') { K.update(st => { st.backupSnooze = K.addDays(K.today(), 7); }); return; }
+    if (act === 'kit-backup') {
+      K.state.lastBackup = K.today(); K.save();
+      K.download(cfg.id + '-backup-' + K.today() + '.json', JSON.stringify({ app: cfg.id, saved: new Date(K.now()).toISOString(), data: backupData() }, null, 1), 'application/json');
+      K.toast('Backup downloaded. Keep it somewhere safe.'); K.render(); return;
+    }
+    if (act === 'kit-csv' && cfg.csv) { K.download(cfg.id + '-' + K.today() + '.csv', K.csv(cfg.csv(K.state)), 'text/csv'); K.toast('Spreadsheet file downloaded.'); return; }
+    if (act === 'kit-reset') {
+      if (await K.confirm('Erase everything?', 'This deletes all your data from this device. Download a backup first if you might want it later.', 'Erase everything', true)) {
+        try { localStorage.removeItem(K.storageKey); } catch (err) {} K.state = null; K.render();
+      }
+      return;
+    }
+    if (cfg.actions && cfg.actions[act]) {
+      try { await cfg.actions[act](el.dataset, el, e); } catch (err) { console.error(err); K.toast('Something went wrong. Please try again.'); }
+    }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'kit-restore' && el.files && el.files[0]) {
+      const r = new FileReader();
+      r.onload = () => {
+        try { const d = JSON.parse(r.result); if (!d || d.app !== cfg.id || !d.data || !d.data.started) throw 0;
+          const data = cfg.migrate ? cfg.migrate(d.data) : d.data; data.view = Object.keys(cfg.views)[0]; data.lastBackup = K.today(); if (!data.firstUse && !data.example) data.firstUse = K.today(); K.set(data); K.toast('Backup restored.'); }
+        catch (err) { K.toast("That file isn't a " + cfg.name + ' backup.'); }
+      };
+      r.readAsText(el.files[0]); el.value = ''; return;
+    }
+    const ch = el.closest && el.closest('[data-change]'); if (!ch) return;
+    if (ch.dataset.change === 'kit-theme') { K.update(s => { s.theme = el.value || undefined; }); return; }
+    if (cfg.changes && cfg.changes[ch.dataset.change]) cfg.changes[ch.dataset.change](el, ch.dataset);
+  });
+
+  K.start = (c) => {
+    cfg = c; root = $('#app');
+    K.storageKey = c.id + (DEMO ? '.demo' : '') + '.v1';
+    K.state = load();
+    if (K.state && c.migrate) K.state = c.migrate(K.state);
+    if (DEMO && !K.state) { const s = c.example(); s.started = true; s.example = true; s.v = c.version || 1; K.state = s; K.save(); }
+    if (K.state && K.state.started && !K.state.example && !K.state.firstUse) { K.state.firstUse = K.today(); K.save(); }
+    if (c.onLoad && K.state) c.onLoad();
+    K.render();
+    try { if (!DEMO && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+    if ('serviceWorker' in navigator && location.protocol === 'https:' && !DEMO && window.KIT_SW) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && K.state && c.onLoad) { c.onLoad(); K.render(); } });
+  };
+  K.cfg = () => cfg;
+  window.Kit = K;
+  window.__kit = K;
+})();
+
+/* Little Steps logic: pure functions. Browser: window.LittleLogic. Node: module.exports. */
+(function (root) {
+  'use strict';
+  const pad = n => String(n).padStart(2, '0');
+  const toISO = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
+  const addDays = (iso, n) => { const d = parseISO(iso); d.setDate(d.getDate() + n); return toISO(d); };
+
+  // Picture-step library: [title, emoji, minutes]
+  const LIBRARY = [
+    ['Wake up and stretch', '🌅', 2], ['Use the toilet', '🚽', 3], ['Wash your hands', '🧼', 1], ['Wash your face', '💦', 2], ['Brush your teeth', '🪥', 3],
+    ['Get dressed', '👕', 5], ['Brush your hair', '💇', 2], ['Eat breakfast', '🥣', 15], ['Put your plate away', '🍽️', 1], ['Take medicine with a grown-up', '💊', 2],
+    ['Make your bed', '🛏️', 3], ['Shoes on', '👟', 3], ['Coat on', '🧥', 2], ['Pack your school bag', '🎒', 5], ['Lunchbox in bag', '🥪', 1],
+    ['Water bottle', '💧', 1], ['Sunscreen', '🧴', 2], ['Glasses on', '👓', 1], ['Get in the car', '🚗', 2], ['Feed the pet', '🐶', 3],
+    ['Snack time', '🍎', 10], ['Homework', '📚', 20], ['Reading time', '📖', 15], ['Play time', '🧸', 20], ['Tidy your toys', '🧺', 5],
+    ['Screens off', '📵', 1], ['Bath or shower', '🛁', 15], ['Pyjamas on', '🌙', 5], ['Choose clothes for tomorrow', '👚', 3], ['Story time', '📚', 10],
+    ['Hug and goodnight', '🤗', 2], ['Lights out', '💡', 1], ['Drink of water', '🥛', 1], ['Calm breathing', '🫁', 2], ['Music practice', '🎵', 15],
+  ];
+  const TEMPLATES = {
+    morning: { name: 'Morning', emoji: '☀️', steps: ['Wake up and stretch', 'Use the toilet', 'Get dressed', 'Eat breakfast', 'Brush your teeth', 'Brush your hair', 'Shoes on', 'Pack your school bag'] },
+    afterschool: { name: 'After school', emoji: '🏡', steps: ['Shoes on', 'Wash your hands', 'Snack time', 'Homework', 'Play time', 'Tidy your toys'] },
+    bedtime: { name: 'Bedtime', emoji: '🌙', steps: ['Screens off', 'Bath or shower', 'Pyjamas on', 'Brush your teeth', 'Choose clothes for tomorrow', 'Story time', 'Hug and goodnight', 'Lights out'] },
+  };
+  TEMPLATES.afterschool.steps[0] = 'Coat on'; // coat off/hang up shares the coat picture
+  const libStep = (title, makeId) => { const l = LIBRARY.find(x => x[0] === title) || [title, '⭐', 3]; return { id: makeId(), title: l[0] === 'Coat on' && title === 'Coat on' ? 'Hang up your coat' : l[0], emoji: l[1], mins: l[2] }; };
+  function fromTemplate(key, kidId, makeId) {
+    const t = TEMPLATES[key]; if (!t) return null;
+    return { id: makeId(), kidId, name: t.name, emoji: t.emoji, steps: t.steps.map(s => libStep(s, makeId)) };
+  }
+  const totalMins = r => r.steps.reduce((a, s) => a + (Number(s.mins) || 0), 0);
+  const doneToday = (state, routineId, today) => (state.runs || []).some(r => r.routineId === routineId && r.date === today && r.complete);
+  // Finish (or stop early): one star per step done. Adds a run to the log.
+  function finishRun(state, kidId, routineId, stepsDone, total, today, nowMs) {
+    const stars = Math.max(0, Math.min(stepsDone, total));
+    const kids = state.kids.map(k => k.id === kidId ? Object.assign({}, k, { stars: (k.stars || 0) + stars }) : k);
+    const runs = (state.runs || []).concat([{ date: today, kidId, routineId, stars, complete: stepsDone >= total, at: nowMs || 0 }]);
+    return Object.assign({}, state, { kids, runs });
+  }
+  // Spend stars on a reward. Returns null if not enough stars.
+  function redeem(state, kidId, rewardId, today) {
+    const k = state.kids.find(x => x.id === kidId), r = state.rewards.find(x => x.id === rewardId);
+    if (!k || !r || (k.stars || 0) < r.cost) return null;
+    return Object.assign({}, state, { kids: state.kids.map(x => x.id === kidId ? Object.assign({}, x, { stars: x.stars - r.cost }) : x), redeemed: (state.redeemed || []).concat([{ date: today, kidId, rewardId, title: r.title, cost: r.cost }]) });
+  }
+  const adjustStars = (state, kidId, delta) => Object.assign({}, state, { kids: state.kids.map(x => x.id === kidId ? Object.assign({}, x, { stars: Math.max(0, (x.stars || 0) + delta) }) : x) });
+  // Last 7 days of finished routines for one child.
+  function week(state, kidId, today) {
+    const out = []; for (let i = 6; i >= 0; i--) { const d = addDays(today, -i); out.push({ date: d, done: (state.runs || []).filter(r => r.kidId === kidId && r.date === d && r.complete).length }); }
+    return out;
+  }
+  const nextReward = (state, kidId) => { const k = state.kids.find(x => x.id === kidId); const rs = state.rewards.filter(r => !r.kidId || r.kidId === kidId).sort((a, b) => a.cost - b.cost); return rs.find(r => r.cost > (k ? k.stars || 0 : 0)) || rs[rs.length - 1] || null; };
+  const moveStep = (steps, i, dir) => { const j = i + dir; if (j < 0 || j >= steps.length) return steps; const s = steps.slice(); [s[i], s[j]] = [s[j], s[i]]; return s; };
+  const api = { toISO, parseISO, addDays, LIBRARY, TEMPLATES, libStep, fromTemplate, totalMins, doneToday, finishRun, redeem, adjustStars, week, nextReward, moveStep };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.LittleLogic = api;
+})(typeof window !== 'undefined' ? window : this);
+
+/* Little Steps: UI. Parent screens + a full-screen kid mode with picture steps. */
+(function () {
+  'use strict';
+  const K = window.Kit, L = window.LittleLogic, esc = K.esc;
+  const ICON = {
+    kids: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+    routines: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    rewards: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>',
+  };
+  const AVATARS = ['🦊', '🐼', '🦁', '🐸', '🐯', '🐨', '🦄', '🐙', '🐶', '🐱', '🐰', '🦖', '🐝', '🐧'];
+  const REMOJI = ['☀️', '🏡', '🌙', '🏫', '⚽', '🛁', '🎒', '⭐'];
+  const S = () => K.state, T = () => K.today();
+  const kid = id => S().kids.find(k => k.id === id);
+  const routine = id => S().routines.find(r => r.id === id);
+  const canSpeak = () => typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined';
+  function say(text) { if (!canSpeak()) return; try { window.speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = 0.9; window.speechSynthesis.speak(u); } catch (e) {} }
+
+  // ---------- data ----------
+  function blank() { return { kids: [], routines: [], rewards: [], runs: [], redeemed: [], speak: true, chime: true, view: 'kids' }; }
+  function example() {
+    let i = 0; const id = () => 'x' + (++i); const t = K.today();
+    const ava = { id: 'ava', name: 'Ava', avatar: '🦄', stars: 14 }, leo = { id: 'leo', name: 'Leo', avatar: '🦖', stars: 6 };
+    const routines = [L.fromTemplate('morning', 'ava', id), L.fromTemplate('bedtime', 'ava', id), L.fromTemplate('morning', 'leo', id), L.fromTemplate('afterschool', 'leo', id)];
+    routines[2].steps = routines[2].steps.filter(s => s.title !== 'Brush your hair');
+    const runs = [];
+    for (let d = 1; d <= 5; d++) { runs.push({ date: K.addDays(t, -d), kidId: 'ava', routineId: routines[0].id, stars: 8, complete: true, at: 0 }); if (d % 2) runs.push({ date: K.addDays(t, -d), kidId: 'leo', routineId: routines[2].id, stars: 7, complete: true, at: 0 }); }
+    runs.push({ date: t, kidId: 'ava', routineId: routines[0].id, stars: 8, complete: true, at: K.now() - 3600e3 });
+    return { kids: [ava, leo], routines, runs, redeemed: [{ date: K.addDays(t, -3), kidId: 'ava', rewardId: 'r1', title: 'Pick the movie', cost: 10 }], speak: true, chime: true, view: 'kids',
+      rewards: [{ id: 'r1', title: 'Pick the movie', cost: 10 }, { id: 'r2', title: 'Extra bedtime story', cost: 5 }, { id: 'r3', title: 'Trip to the park', cost: 25 }, { id: 'r4', title: 'Baking together', cost: 20, kidId: 'leo' }] };
+  }
+
+  // ---------- parent views ----------
+  const starBar = k => { const r = L.nextReward(S(), k.id); if (!r) return ''; const have = k.stars || 0; return `<div class="small muted" style="margin-top:4px">${have >= r.cost ? `Enough stars for <b>${esc(r.title)}</b>!` : `${r.cost - have} more ⭐ to <b>${esc(r.title)}</b>`}</div>${K.bar(have / r.cost)}`; };
+  function viewKids() {
+    const s = S();
+    if (!s.kids.length) return `<div class="card empty stack"><div style="font-size:44px">🧒</div><h2>Add your first child</h2><p style="margin:0">Then pick a ready-made routine: morning, after school or bedtime.</p><button class="btn" type="button" data-act="add-kid">Add a child</button></div>`;
+    return s.kids.map(k => {
+      const rs = s.routines.filter(r => r.kidId === k.id);
+      return `<div class="card stack">
+        <div class="row between"><div class="row"><span style="font-size:40px;line-height:1">${k.avatar}</span><div><h2>${esc(k.name)}</h2><div class="small"><b>${k.stars || 0}</b> ⭐ stars</div></div></div><button class="kebab" type="button" data-act="edit-kid" data-id="${k.id}" aria-label="Edit ${esc(k.name)}">✎</button></div>
+        ${starBar(k)}
+        <div class="list">${rs.map(r => { const done = L.doneToday(s, r.id, T()); return `<div class="item"><span style="font-size:28px">${r.emoji}</span><div class="grow"><div class="name">${esc(r.name)}</div><div class="tiny muted">${K.plural(r.steps.length, 'step')} · about ${K.fmtMin(L.totalMins(r))}${done ? ' · <b style="color:var(--brand)">done today ✓</b>' : ''}</div></div><button class="btn small ${done ? 'secondary' : ''}" type="button" data-act="play" data-id="${r.id}" ${r.steps.length ? '' : 'disabled'}>${done ? 'Again' : 'Start'}</button></div>`; }).join('') || '<div class="empty">No routines yet.</div>'}</div>
+        <button class="btn ghost" type="button" data-act="add-routine" data-kid="${k.id}">Add a routine for ${esc(k.name)}</button>
+      </div>`;
+    }).join('') + `<button class="btn secondary" type="button" data-act="add-kid">Add another child</button>
+      <p class="tiny muted" style="text-align:center">Tap Start and hand the phone or tablet to your child. To leave kid mode early, press and hold the ✕.</p>`;
+  }
+  function viewRoutines() {
+    const s = S();
+    if (!s.kids.length) return `<div class="card empty"><p>Add a child first on the Kids screen.</p><button class="btn" type="button" data-nav="kids">Go to Kids</button></div>`;
+    return s.kids.map(k => `<div class="card stack"><h3>${k.avatar} ${esc(k.name)}</h3>
+      <div class="list">${s.routines.filter(r => r.kidId === k.id).map(r => `<div class="item"><span style="font-size:26px">${r.emoji}</span><div class="grow"><div class="name">${esc(r.name)}</div><div class="tiny" style="margin-top:4px;letter-spacing:2px">${r.steps.map(x => x.emoji).join(' ')}</div></div><button class="btn small secondary" type="button" data-act="edit-routine" data-id="${r.id}">Edit</button></div>`).join('') || '<div class="empty">No routines yet.</div>'}</div>
+      <button class="btn ghost" type="button" data-act="add-routine" data-kid="${k.id}">Add a routine</button></div>`).join('') + `<p class="tiny muted" style="text-align:center">Tip: 5 to 8 steps works best. Put the step they forget most in the middle, not at the end.</p>`;
+  }
+  function viewRewards() {
+    const s = S();
+    return `${s.kids.map(k => `<div class="card stack"><div class="row between"><h3>${k.avatar} ${esc(k.name)}</h3><div class="row" style="flex:none"><button class="kebab" type="button" data-act="stars" data-id="${k.id}" data-d="-1" aria-label="Take one star from ${esc(k.name)}">−</button><b style="font-size:20px">${k.stars || 0} ⭐</b><button class="kebab" type="button" data-act="stars" data-id="${k.id}" data-d="1" aria-label="Give ${esc(k.name)} a bonus star">+</button></div></div>
+        <div class="list">${s.rewards.filter(r => !r.kidId || r.kidId === k.id).sort((a, b) => a.cost - b.cost).map(r => `<div class="item"><div class="grow"><div class="name">${esc(r.title)}</div><div class="tiny muted">${r.cost} stars${r.kidId ? ' · just for ' + esc(k.name) : ''}</div>${K.bar((k.stars || 0) / r.cost)}</div><button class="btn small ${(k.stars || 0) >= r.cost ? '' : 'ghost'}" type="button" data-act="redeem" data-kid="${k.id}" data-id="${r.id}" ${(k.stars || 0) >= r.cost ? '' : 'disabled'}>Swap</button></div>`).join('') || '<div class="empty">No rewards yet.</div>'}</div></div>`).join('')}
+      <div class="card stack"><h3>Rewards</h3><p class="small muted" style="margin:0">Small, often and real works best: an extra story, choosing dinner, 10 minutes of a game with you.</p>
+        <div class="list">${s.rewards.map(r => `<div class="item"><div class="grow"><div class="name">${esc(r.title)}</div><div class="tiny muted">${r.cost} stars · ${r.kidId && kid(r.kidId) ? esc(kid(r.kidId).name) : 'everyone'}</div></div><button class="kebab" type="button" data-act="edit-reward" data-id="${r.id}" aria-label="Edit ${esc(r.title)}">✎</button></div>`).join('') || '<div class="empty">Add the first reward.</div>'}</div>
+        <button class="btn secondary" type="button" data-act="add-reward">Add a reward</button></div>
+      ${(s.redeemed || []).length ? `<div class="card stack"><h3>Rewards enjoyed</h3>${s.redeemed.slice(-8).reverse().map(x => `<div class="row between small"><span>${kid(x.kidId) ? kid(x.kidId).avatar : ''} ${esc(x.title)}</span><span class="muted">${esc(K.niceDate(x.date))}</span></div>`).join('')}</div>` : ''}`;
+  }
+  function viewSettings() {
+    const s = S();
+    return `<div class="card stack"><h3>Kid mode</h3>
+        <label class="checkrow"><input type="checkbox" data-change="speak" ${s.speak ? 'checked' : ''} ${canSpeak() ? '' : 'disabled'}> Read each step out loud${canSpeak() ? '' : ' (not available in this browser)'}</label>
+        <label class="checkrow"><input type="checkbox" data-change="chime" ${s.chime ? 'checked' : ''}> Soft chime when a step's time is up</label>
+        <p class="small muted" style="margin:0">Leaving kid mode early needs a 2-second press on ✕, so little fingers don't close it by accident.</p>
+        <button class="btn ghost" type="button" data-act="tips">Tips for ADHD kids' routines</button></div>
+      ${s.kids.length ? `<div class="card stack"><h3>This week</h3>${s.kids.map(k => `<div><div class="small" style="font-weight:700">${k.avatar} ${esc(k.name)}</div><div class="row" style="gap:6px;margin-top:6px">${L.week(s, k.id, T()).map(d => `<div style="display:grid;justify-items:center;gap:2px"><span style="width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:${d.done ? 'var(--brand)' : 'var(--bg)'};color:${d.done ? 'var(--brand-ink)' : 'var(--muted)'};border:1px solid var(--line)">${d.done || ''}</span><span class="tiny muted">${esc(K.weekday(d.date).slice(0, 2))}</span></div>`).join('')}</div></div>`).join('')}</div>` : ''}
+      ${K.settingsCard()}`;
+  }
+
+  // ---------- kid mode ----------
+  let run = null; // { routineId, kidId, i, done, timer, left, total }
+  function kidRoot() { let el = K.$('#kidmode'); if (!el) { el = document.createElement('div'); el.id = 'kidmode'; el.className = 'kidmode'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); } return el; }
+  function closeKid() { if (run && run.timer) run.timer.stop(); run = null; const el = K.$('#kidmode'); if (el) el.remove(); try { if (canSpeak()) speechSynthesis.cancel(); } catch (e) {} document.body.classList.remove('kidopen'); }
+  function startRun(rid) {
+    const r = routine(rid); if (!r || !r.steps.length) return;
+    run = { routineId: rid, kidId: r.kidId, i: 0, done: 0 }; document.body.classList.add('kidopen'); renderKid(true);
+  }
+  function stepTimer() {
+    const r = routine(run.routineId); const st = r.steps[run.i]; if (run.timer) run.timer.stop();
+    run.total = Math.max(1, st.mins) * 60; run.left = run.total; run.rang = false;
+    run.timer = K.countdown(run.total, left => { if (!run) return; run.left = left; const b = K.$('#kbar'); if (b) { b.style.width = (left / run.total * 100) + '%'; } const tx = K.$('#ktime'); if (tx) tx.textContent = left > 0 ? K.fmtClock(left) : 'Take your time'; },
+      () => { if (run && S().chime) K.chime(); });
+  }
+  function renderKid(newStep) {
+    const r = routine(run.routineId); const k = kid(run.kidId) || { name: '', avatar: '⭐', stars: 0 };
+    const el = kidRoot();
+    if (run.i >= r.steps.length) {
+      const nr = L.nextReward(S(), k.id);
+      el.innerHTML = `<div class="kwrap"><div class="kcele"><div class="kbig pop">🎉</div><h1 class="ktitle">You did it, ${esc(k.name)}!</h1>
+        <div class="kstars" aria-label="${run.done} stars">${'⭐'.repeat(Math.min(run.done, 12))}</div>
+        <p class="ksub">+${K.plural(run.done, 'star')} · you have ${k.stars || 0} stars</p>
+        ${nr ? `<div style="max-width:340px;margin:0 auto 18px;width:100%"><p class="ksub" style="margin-bottom:6px">${(k.stars || 0) >= nr.cost ? `You can swap for <b>${esc(nr.title)}</b>!` : `${nr.cost - (k.stars || 0)} more to <b>${esc(nr.title)}</b>`}</p>${K.bar((k.stars || 0) / nr.cost)}</div>` : ''}
+        <button class="kdone" type="button" data-kid-act="finish">All done</button></div></div>`;
+      if (S().speak) say(`You did it, ${k.name}! You got ${run.done} stars.`);
+      return;
+    }
+    const st = r.steps[run.i];
+    el.innerHTML = `<div class="kwrap">
+      <div class="ktop"><span class="kname">${r.emoji} ${esc(r.name)} · ${k.avatar} ${esc(k.name)}</span><button class="kexit" type="button" data-kid-act="exit" aria-label="Press and hold to leave kid mode"><span class="kfill"></span>✕</button></div>
+      <div class="kdots" aria-label="Step ${run.i + 1} of ${r.steps.length}">${r.steps.map((x, j) => `<span class="kdot ${j < run.i ? 'past' : j === run.i ? 'now' : ''}">${j < run.i ? '✓' : x.emoji}</span>`).join('')}</div>
+      <div class="kstep"><div class="kbig ${newStep ? 'pop' : ''}" aria-hidden="true">${st.emoji}</div><h1 class="ktitle">${esc(st.title)}</h1>
+      ${canSpeak() ? `<button class="ksay" type="button" data-kid-act="say">🔊 Hear it</button>` : ''}</div>
+      <div class="ktimer"><div class="ktrack"><i id="kbar" style="width:100%"></i></div><div class="ktime" id="ktime">${K.fmtClock(st.mins * 60)}</div></div>
+      <button class="kdone" type="button" data-kid-act="done">Done!</button>
+      <button class="kskip" type="button" data-kid-act="skip">Skip this step</button></div>`;
+    if (newStep) { stepTimer(); if (S().speak) say(st.title); }
+  }
+  function saveRun(complete) {
+    const r = routine(run.routineId); if (!r) return;
+    K.set(L.finishRun(S(), run.kidId, run.routineId, run.done, complete ? run.done : r.steps.length, T(), K.now()));
+  }
+  let holdT = null;
+  function holdStart(btn) {
+    btn.classList.add('holding'); clearTimeout(holdT);
+    holdT = setTimeout(() => { btn.classList.remove('holding'); if (!run) return; if (run.done) saveRun(false); closeKid(); K.render(); K.toast('Left kid mode. Stars for finished steps were kept.'); }, 2000);
+  }
+  function holdEnd(btn) { clearTimeout(holdT); if (btn) btn.classList.remove('holding'); }
+  document.addEventListener('pointerdown', e => { const b = e.target.closest('[data-kid-act="exit"]'); if (b) { e.preventDefault(); holdStart(b); } });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => { const b = e.target.closest && e.target.closest('[data-kid-act="exit"]'); if (b || ev === 'pointerup') holdEnd(b || K.$('.kexit')); }));
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-kid-act]'); if (!b || !run) return; const a = b.dataset.kidAct;
+    const r = routine(run.routineId);
+    if (a === 'done') { run.done++; run.i++; if (run.i >= r.steps.length) { if (run.timer) run.timer.stop(); saveRun(true); K.chime(); } renderKid(true); }
+    else if (a === 'skip') { run.i++; if (run.i >= r.steps.length) { if (run.timer) run.timer.stop(); saveRun(true); } renderKid(true); }
+    else if (a === 'say') say(r.steps[run.i].title);
+    else if (a === 'finish') { closeKid(); K.render(); }
+    else if (a === 'exit') K.toast('Press and hold ✕ for 2 seconds to leave.');
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && run && !K.sheetOpen()) K.toast('Press and hold ✕ for 2 seconds to leave.'); });
+
+  // ---------- editing ----------
+  async function editKid(k) {
+    const isNew = !k; k = k || { name: '', avatar: AVATARS[S().kids.length % AVATARS.length] };
+    const r = await K.form({ title: isNew ? 'Add a child' : 'Edit ' + k.name, ok: isNew ? 'Add' : 'Save', del: !isNew, fields: [
+      { id: 'name', label: 'Name', value: k.name, required: true, placeholder: 'e.g. Sam' },
+      { id: 'avatar', label: 'Their animal', type: 'emoji', value: k.avatar, options: AVATARS },
+      isNew ? { id: 'tpls', label: 'Start with these routines', type: 'chips', value: ['morning', 'bedtime'], options: [['morning', '☀️ Morning'], ['afterschool', '🏡 After school'], ['bedtime', '🌙 Bedtime']] } : null] });
+    if (!r) return;
+    if (r.__delete) { if (await K.confirm('Remove ' + k.name + '?', 'Their routines and stars will be deleted.', 'Remove', true)) K.update(s => { s.kids = s.kids.filter(x => x.id !== k.id); s.routines = s.routines.filter(x => x.kidId !== k.id); s.rewards = s.rewards.filter(x => x.kidId !== k.id); }); return; }
+    if (isNew) {
+      if (K.demoGate(S().kids.length, 2, 'children')) return;
+      const nk = { id: K.uid(), name: r.name, avatar: r.avatar, stars: 0 };
+      K.update(s => { s.kids.push(nk); (r.tpls || []).forEach(t => s.routines.push(L.fromTemplate(t, nk.id, K.uid))); if (!s.rewards.length) s.rewards.push({ id: K.uid(), title: 'Extra bedtime story', cost: 5 }, { id: K.uid(), title: 'Pick the movie', cost: 10 }, { id: K.uid(), title: 'Trip to the park', cost: 25 }); });
+      K.toast(r.name + ' added.');
+    } else K.update(s => { Object.assign(s.kids.find(x => x.id === k.id), { name: r.name, avatar: r.avatar }); });
+  }
+  async function addRoutine(kidId) {
+    const r = await K.form({ title: 'Add a routine', ok: 'Add', fields: [
+      { id: 'tpl', label: 'Start from', type: 'select', value: 'morning', options: [['morning', '☀️ Morning (ready-made)'], ['afterschool', '🏡 After school (ready-made)'], ['bedtime', '🌙 Bedtime (ready-made)'], ['', 'Empty routine']] },
+      { id: 'name', label: 'Name', hint: 'Optional for ready-made', placeholder: 'e.g. Swimming day' }] });
+    if (!r) return;
+    if (K.demoGate(S().routines.length, 5, 'routines')) return;
+    const nr = r.tpl ? L.fromTemplate(r.tpl, kidId, K.uid) : { id: K.uid(), kidId, name: r.name || 'My routine', emoji: '⭐', steps: [] };
+    if (r.name) nr.name = r.name;
+    K.update(s => { s.routines.push(nr); }); openRoutine(nr.id);
+  }
+  function openRoutine(id) {
+    const r = routine(id); if (!r) return;
+    K.sheet(`<div class="row between"><h2>${r.emoji} ${esc(r.name)}</h2><button class="kebab" type="button" data-act="routine-meta" data-id="${id}" aria-label="Rename routine">✎</button></div>
+      <p class="small muted" style="margin:4px 0 8px">${K.plural(r.steps.length, 'step')} · about ${K.fmtMin(L.totalMins(r))}</p>
+      <div class="list">${r.steps.map((s, i) => `<div class="item"><span style="font-size:28px">${s.emoji}</span><div class="grow"><div class="name">${esc(s.title)}</div><div class="tiny muted">${s.mins} min</div></div>
+        <button class="kebab" type="button" data-act="step-move" data-id="${id}" data-i="${i}" data-d="-1" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button class="kebab" type="button" data-act="step-move" data-id="${id}" data-i="${i}" data-d="1" aria-label="Move down" ${i < r.steps.length - 1 ? '' : 'disabled'}>↓</button><button class="kebab" type="button" data-act="step-edit" data-id="${id}" data-i="${i}" aria-label="Edit step">✎</button></div>`).join('') || '<div class="empty">No steps yet.</div>'}</div>
+      <div class="btns" style="margin-top:12px"><button class="btn" type="button" data-act="step-add" data-id="${id}">Add a step</button><button class="btn ghost" type="button" data-x>Done</button></div>`);
+  }
+  async function editStep(rid, i) {
+    const r = routine(rid); const isNew = i == null; const st = isNew ? { title: '', emoji: '⭐', mins: 3 } : r.steps[i];
+    const pics = Array.from(new Set(L.LIBRARY.map(x => x[1]).concat(['⭐', '❤️', '🎨', '🧩', '🚲', '🏊'])));
+    const res = await K.form({ title: isNew ? 'Add a step' : 'Edit step', ok: isNew ? 'Add' : 'Save', del: !isNew, delLabel: 'Remove step',
+      sub: isNew ? 'Tap a ready-made step, or write your own.' : '',
+      extraHtml: isNew ? `<div class="pick" style="max-height:220px;overflow:auto">${L.LIBRARY.map((x, j) => `<button type="button" data-lib="${j}">${x[1]} ${esc(x[0])}</button>`).join('')}</div>` : '',
+      fields: [{ id: 'title', label: 'Step', value: st.title, required: true, placeholder: 'e.g. Feed the fish' }, { id: 'emoji', label: 'Picture', type: 'emoji', value: st.emoji, options: pics }, { id: 'mins', label: 'Minutes', type: 'number', value: st.mins, min: 1, max: 60, required: true }],
+      onMount: (sh, val) => sh.addEventListener('click', e => { const b = e.target.closest('[data-lib]'); if (!b) return; const x = L.LIBRARY[Number(b.dataset.lib)]; K.$('#f_title', sh).value = x[0]; K.$('#f_mins', sh).value = x[2]; val.emoji = x[1]; K.$$('[data-emoji] button', sh).forEach(btn => { btn.classList.toggle('on', btn.dataset.v === x[1]); btn.setAttribute('aria-pressed', String(btn.dataset.v === x[1])); }); K.$$('[data-lib]', sh).forEach(o => o.classList.toggle('on', o === b)); }) });
+    if (!res) { openRoutine(rid); return; }
+    K.update(s => { const rr = s.routines.find(x => x.id === rid);
+      if (res.__delete) rr.steps.splice(i, 1);
+      else { const step = { id: isNew ? K.uid() : st.id, title: res.title, emoji: res.emoji || '⭐', mins: Math.max(1, Math.min(60, Math.round(res.mins))) }; if (isNew) rr.steps.push(step); else rr.steps[i] = step; } });
+    openRoutine(rid);
+  }
+  async function routineMeta(id) {
+    const r = routine(id);
+    const res = await K.form({ title: 'Routine', del: true, delLabel: 'Delete routine', fields: [{ id: 'name', label: 'Name', value: r.name, required: true }, { id: 'emoji', label: 'Picture', type: 'emoji', value: r.emoji, options: REMOJI.includes(r.emoji) ? REMOJI : [r.emoji].concat(REMOJI) },
+      { id: 'copy', label: 'Also copy it to', type: 'select', value: '', options: [['', 'Nobody']].concat(S().kids.filter(k => k.id !== r.kidId).map(k => [k.id, k.name])) }] });
+    if (!res) { openRoutine(id); return; }
+    if (res.__delete) { if (await K.confirm('Delete ' + r.name + '?', '', 'Delete', true)) K.update(s => { s.routines = s.routines.filter(x => x.id !== id); }); return; }
+    K.update(s => { const rr = s.routines.find(x => x.id === id); rr.name = res.name; rr.emoji = res.emoji;
+      if (res.copy) s.routines.push({ id: K.uid(), kidId: res.copy, name: rr.name, emoji: rr.emoji, steps: rr.steps.map(x => Object.assign({}, x, { id: K.uid() })) }); });
+    if (res.copy) K.toast('Copied to ' + kid(res.copy).name + '.');
+    openRoutine(id);
+  }
+  async function editReward(rw) {
+    const isNew = !rw; rw = rw || { title: '', cost: 10, kidId: '' };
+    const r = await K.form({ title: isNew ? 'Add a reward' : 'Edit reward', ok: isNew ? 'Add' : 'Save', del: !isNew, fields: [
+      { id: 'title', label: 'Reward', value: rw.title, required: true, placeholder: 'e.g. Choose dinner' },
+      { id: 'cost', label: 'Stars needed', type: 'number', value: rw.cost, min: 1, max: 500, required: true },
+      { id: 'kidId', label: 'For', type: 'select', value: rw.kidId || '', options: [['', 'Everyone']].concat(S().kids.map(k => [k.id, k.name])) }] });
+    if (!r) return;
+    if (r.__delete) { K.update(s => { s.rewards = s.rewards.filter(x => x.id !== rw.id); }); return; }
+    const patch = { title: r.title, cost: Math.max(1, Math.round(r.cost)), kidId: r.kidId || undefined };
+    if (isNew) K.update(s => { s.rewards.push(Object.assign({ id: K.uid() }, patch)); }); else K.update(s => { Object.assign(s.rewards.find(x => x.id === rw.id), patch); });
+  }
+
+  const actions = {
+    play(d) { startRun(d.id); },
+    'add-kid'() { editKid(null); },
+    'edit-kid'(d) { editKid(kid(d.id)); },
+    'add-routine'(d) { addRoutine(d.kid); },
+    'edit-routine'(d) { openRoutine(d.id); },
+    'routine-meta'(d) { routineMeta(d.id); },
+    'step-add'(d) { editStep(d.id, null); },
+    'step-edit'(d) { editStep(d.id, Number(d.i)); },
+    'step-move'(d) { K.update(s => { const r = s.routines.find(x => x.id === d.id); r.steps = L.moveStep(r.steps, Number(d.i), Number(d.d)); }); openRoutine(d.id); },
+    stars(d) { K.set(L.adjustStars(S(), d.id, Number(d.d))); },
+    async redeem(d) { const rw = S().rewards.find(x => x.id === d.id); const k = kid(d.kid); if (!rw || !k) return;
+      if (await K.confirm(`Swap ${rw.cost} stars for "${rw.title}"?`, `${esc(k.name)} has ${k.stars} stars.`, 'Swap stars')) { const n = L.redeem(S(), d.kid, d.id, T()); if (n) { K.set(n); K.chime(); K.toast('Enjoy! 🎉'); } } },
+    'add-reward'() { editReward(null); },
+    'edit-reward'(d) { editReward(S().rewards.find(x => x.id === d.id)); },
+    tips() {
+      K.sheet(`<h2>Tips for ADHD kids' routines</h2><div class="howto small" style="margin-top:10px">
+        <p><b>Pictures beat words.</b> Kids with ADHD follow a picture faster than an instruction. Let them see the step, not hear a list.</p>
+        <p><b>Keep it short.</b> 5 to 8 steps. Split a long morning into "before breakfast" and "after breakfast".</p>
+        <p><b>The bar is a guide, not a race.</b> When time runs out, nothing bad happens. It just helps them feel time passing.</p>
+        <p><b>Praise the step, not the speed.</b> "You got dressed all by yourself!" works better than "Hurry up".</p>
+        <p><b>Rewards small and often.</b> A reward they can reach in 2 or 3 days keeps them going. Big rewards can come later.</p>
+        <p><b>Let them help set it up.</b> Kids who choose the pictures and the order own the routine.</p>
+        <p><b>Same order every day.</b> Routines get easier when the steps never move around.</p></div>
+        <button class="btn" type="button" data-x>Got it</button>`);
+    },
+  };
+
+  K.start({
+    id: 'littlesteps', name: 'Little Steps', version: 1,
+    welcome: { emoji: '🌈', title: 'Routines kids can follow', text: 'Little Steps turns morning, after-school and bedtime into picture steps your child can follow on their own, with a timer bar and stars.', points: ['One big picture at a time. Read aloud for early readers.', 'A shrinking bar helps them see time passing.', 'Stars for every step, swapped for rewards you choose.'], start: 'Set up for my child' },
+    demoNote: 'up to 2 children and 5 routines · full app has no limits',
+    blank, example, onStart: () => editKid(null),
+    views: { kids: { label: 'Kids', icon: ICON.kids, render: viewKids }, routines: { label: 'Routines', icon: ICON.routines, render: viewRoutines }, rewards: { label: 'Rewards', icon: ICON.rewards, render: viewRewards }, settings: { label: 'More', icon: ICON.settings, render: viewSettings } },
+    actions,
+    changes: { speak: el => K.update(s => { s.speak = el.checked; }), chime: el => K.update(s => { s.chime = el.checked; }) },
+    csv: s => [['Date', 'Child', 'Routine', 'Stars', 'Finished']].concat((s.runs || []).map(r => [r.date, (s.kids.find(k => k.id === r.kidId) || {}).name || '', (s.routines.find(x => x.id === r.routineId) || {}).name || '', r.stars, r.complete ? 'yes' : 'stopped early'])),
+  });
+})();
+</script>
+</body>
+</html>
